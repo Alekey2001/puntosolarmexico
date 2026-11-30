@@ -1,8 +1,7 @@
 <?php
 declare(strict_types=1);
-require_once __DIR__ . '/config.php';
 ini_set('display_errors', '0');
-header('Content-Type: application/json; charset=UTF-8');
+header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 header('X-Content-Type-Options: nosniff');
 header('Vary: Origin');
@@ -10,67 +9,68 @@ header('Vary: Origin');
 function respond(int $status, bool $success, string $message): void
 {
     http_response_code($status);
-    echo json_encode(['success' => $success, 'message' => $message], JSON_UNESCAPED_UNICODE);
+    echo json_encode(['ok' => $success, 'success' => $success, 'message' => $message], JSON_UNESCAPED_UNICODE);
     exit;
 }
-
-$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-$allowedOrigins = ['https://puntosolarmexico.com', 'https://www.puntosolarmexico.com'];
-if ($origin !== '' && !in_array($origin, $allowedOrigins, true)) {
-    respond(403, false, 'Origen no permitido.');
-}
-if ($origin !== '') {
-    header('Access-Control-Allow-Origin: ' . $origin);
-}
-header('Access-Control-Allow-Methods: POST, OPTIONS');
-header('Access-Control-Allow-Headers: Content-Type');
-
-$method = $_SERVER['REQUEST_METHOD'] ?? '';
-if ($method === 'OPTIONS') {
-    http_response_code(204);
-    exit;
-}
-if ($method !== 'POST') {
-    header('Allow: POST, OPTIONS');
-    respond(405, false, 'Método no permitido.');
-}
-
-// En Hostinger: upload_max_filesize >= 10M y post_max_size >= 12M.
-if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 12 * 1024 * 1024
-    || (empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0)) {
-    respond(413, false, 'La solicitud está vacía o supera el tamaño permitido por el servidor.');
-}
-
-$fields = [];
-foreach (['nombre' => 600, 'correo' => 254, 'telefono' => 25] as $key => $limit) {
-    $value = $_POST[$key] ?? null;
-    if (!is_string($value) || trim($value) === '' || strlen($value) > $limit
-        || preg_match('//u', $value) !== 1 || preg_match('/[\x00-\x1F\x7F]/', $value)) {
-        respond(422, false, 'Completa correctamente todos los campos.');
-    }
-    $fields[$key] = trim($value);
-}
-if (!filter_var($fields['correo'], FILTER_VALIDATE_EMAIL)) {
-    respond(422, false, 'Ingresa un correo válido.');
-}
-$digits = preg_replace('/\D/', '', $fields['telefono']);
-if (!preg_match('/^[+0-9(). -]+$/', $fields['telefono']) || strlen($digits) < 10 || strlen($digits) > 15) {
-    respond(422, false, 'Ingresa un teléfono de entre 10 y 15 dígitos.');
-}
-$message = $_POST['mensaje'] ?? '';
-if (!is_string($message) || strlen($message) > 2000
-    || preg_match('//u', $message) !== 1 || preg_match('/[\x00-\x1F\x7F]/', $message)) {
-    respond(422, false, 'El detalle del cálculo no es válido.');
-}
-$fields['mensaje'] = trim($message);
-$paymentRange = $_POST['pago'] ?? '';
-if (!in_array($paymentRange, ['8000', '10000', '15000', '40000'], true)
-    && !($paymentRange === '' && $fields['mensaje'] !== '')) {
-    respond(422, false, 'Selecciona un rango de pago válido.');
-}
-$fields['pago'] = $paymentRange;
 
 try {
+    if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') {
+        header('Allow: POST');
+        respond(405, false, 'Método no permitido');
+    }
+
+    $configPath = __DIR__ . '/config.php';
+    if (file_exists($configPath)) {
+        require_once $configPath;
+    }
+    $recipient = defined('CONTACT_EMAIL') ? CONTACT_EMAIL : 'contacto@puntosolarmexico.com';
+    if (!is_string($recipient) || !filter_var($recipient, FILTER_VALIDATE_EMAIL)
+        || preg_match('/[\r\n]/', $recipient)) {
+        throw new RuntimeException('Destinatario configurado no válido.');
+    }
+
+    $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+    $allowedOrigins = ['https://puntosolarmexico.com', 'https://www.puntosolarmexico.com'];
+    if ($origin !== '' && !in_array($origin, $allowedOrigins, true)) {
+        respond(403, false, 'Origen no permitido.');
+    }
+    if ($origin !== '') {
+        header('Access-Control-Allow-Origin: ' . $origin);
+    }
+    header('Access-Control-Allow-Methods: POST');
+    header('Access-Control-Allow-Headers: Content-Type');
+
+    // En Hostinger: upload_max_filesize >= 10M y post_max_size >= 12M.
+    if ((int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 12 * 1024 * 1024
+        || (empty($_POST) && empty($_FILES) && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0)) {
+        respond(413, false, 'La solicitud está vacía o supera el tamaño permitido por el servidor.');
+    }
+
+    $fields = [];
+    foreach (['nombre' => 600, 'correo' => 254, 'telefono' => 25, 'pago' => 20, 'mensaje' => 2000] as $key => $limit) {
+        // Rechazar arrays antes de convertir para evitar warnings en respuestas JSON.
+        if (isset($_POST[$key]) && !is_scalar($_POST[$key])) {
+            respond(422, false, 'Completa correctamente todos los campos.');
+        }
+        $value = trim((string)($_POST[$key] ?? ''));
+        if ((in_array($key, ['nombre', 'correo', 'telefono'], true) && $value === '')
+            || strlen($value) > $limit || preg_match('//u', $value) !== 1
+            || preg_match('/[\x00-\x1F\x7F]/', $value)) {
+            respond(422, false, 'Completa correctamente todos los campos.');
+        }
+        $fields[$key] = $value;
+    }
+    if (!filter_var($fields['correo'], FILTER_VALIDATE_EMAIL)) {
+        respond(422, false, 'Ingresa un correo válido.');
+    }
+    $digits = preg_replace('/\D/', '', $fields['telefono']);
+    if (!preg_match('/^[+0-9(). -]+$/', $fields['telefono']) || strlen($digits) < 10 || strlen($digits) > 15) {
+        respond(422, false, 'Ingresa un teléfono de entre 10 y 15 dígitos.');
+    }
+    if ($fields['pago'] !== '' && !in_array($fields['pago'], ['8000', '10000', '15000', '40000'], true)) {
+        respond(422, false, 'Selecciona un rango de pago válido.');
+    }
+
     $attachment = null;
     if (isset($_FILES['recibo'])) {
         $file = $_FILES['recibo'];
@@ -137,7 +137,7 @@ try {
     }
     $body .= '--' . $boundary . "--\r\n";
 
-    if (!mail('contacto@puntosolarmexico.com', 'Nueva solicitud de cotizacion - Punto Solar Mexico', $body, $headers)) {
+    if (!mail($recipient, 'Nueva solicitud de cotizacion - Punto Solar Mexico', $body, $headers)) {
         throw new RuntimeException('El servidor no aceptó el correo.');
     }
     respond(200, true, 'Tu solicitud fue enviada. Pronto nos pondremos en contacto contigo.');
