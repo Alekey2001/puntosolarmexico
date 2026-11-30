@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { submitLead } from '../data/submitLead.js';
 
 const services = [
   {
@@ -80,13 +81,13 @@ export default function LeadFormSection() {
 
     const form = event.currentTarget;
     const payload = new FormData(form);
+    payload.set('mensaje', 'Solicitud de estudio solar y propuesta técnica desde el cotizador.');
     setIsSubmitting(true);
     setStatusMessage(null);
 
     try {
-      const response = await fetch('/api/enviar-correo.php', { method: 'POST', body: payload });
-      const result = await response.json();
-      if (!response.ok || result.success !== true) {
+      const result = await submitLead(payload);
+      if (!result.success) {
         setStatusMessage({ success: false, message: result.message || 'No se pudo enviar la solicitud. Intenta nuevamente.' });
         return;
       }

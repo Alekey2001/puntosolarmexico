@@ -4,6 +4,7 @@ import heroVideo from '../../assets/media/hero-bg.mp4';
 import { tier1Allies } from '../data/tier1Allies';
 import AllyLogo from './AllyLogo';
 import BlackFridayPromo from './BlackFridayPromo';
+import { submitLead } from '../data/submitLead.js';
 
 const tariffs = {
   residencial: { label: 'Residencial', rate: 3.00, icon: '🏠' },
@@ -80,15 +81,14 @@ const handleSliderChange = (event) => {
 
     const form = event.currentTarget;
     const payload = new FormData(form);
-    payload.set('mensaje', `Solicitud desde Calculadora Hero - Tarifa: ${currentTariff.label} ($${currentRate.toFixed(2)}/kWh) | Consumo Mensual: ${monthlyKwh} kWh | Ahorro Mensual: $${monthlySavings} MXN | Ahorro Bimestral: $${bimonthlySavings} MXN | Ahorro Anual: $${annualSavings} MXN`);
+    payload.set('mensaje', `Solicitud de agendar con especialista personalizado desde Calculadora Hero - Tarifa: ${currentTariff.label} ($${currentRate.toFixed(2)}/kWh) | Consumo Mensual: ${monthlyKwh} kWh | Ahorro Mensual: $${monthlySavings} MXN | Ahorro Bimestral: $${bimonthlySavings} MXN | Ahorro Anual: $${annualSavings} MXN`);
     submittingRef.current = true;
     setIsSubmitting(true);
     setStatusMessage(null);
 
     try {
-      const response = await fetch('/api/enviar-correo.php', { method: 'POST', body: payload });
-      const result = await response.json();
-      if (!response.ok || result.success !== true) {
+      const result = await submitLead(payload);
+      if (!result.success) {
         setStatusMessage({ success: false, message: result.message || 'No se pudo enviar la solicitud. Intenta nuevamente.' });
         return;
       }

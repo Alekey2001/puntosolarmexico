@@ -6,7 +6,6 @@ const badge = 'BLACK FRIDAY SOLAR • VÁLIDO ANTES DEL 31 DE DICIEMBRE';
 export default function BlackFridayPromo({ whatsappUrl }) {
   const [open, setOpen] = useState(false);
   const dialogRef = useRef(null);
-  const applyRef = useRef(false);
 
   useEffect(() => {
     if (!open) return;
@@ -35,19 +34,12 @@ export default function BlackFridayPromo({ whatsappUrl }) {
     return () => {
       document.removeEventListener('keydown', handleKeyDown);
       document.body.style.overflow = previousOverflow;
-      if (applyRef.current) {
-        applyRef.current = false;
-        const form = document.getElementById('cotizador');
-        form?.focus({ preventScroll: true });
-        form?.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth', block: 'start' });
-      } else {
-        previousFocus?.focus({ preventScroll: true });
-      }
+      previousFocus?.focus({ preventScroll: true });
     };
   }, [open]);
 
   const promotionUrl = new URL(whatsappUrl);
-  promotionUrl.searchParams.set('text', 'Hola, quiero apartar la promoción Black Friday Solar: 2 limpiezas gratis + revisión profesional y estudio técnico con simulación solar 3D sin costo, al contratar antes del 31 de diciembre.');
+  promotionUrl.searchParams.set('text', 'Hola, quiero aplicar la promoción Black Friday Solar: 2 limpiezas gratis con vigencia de 1 año a partir de la instalación + revisión profesional capacitada y estudio técnico con simulación solar 3D sin costo, al contratar antes del 31 de diciembre.');
 
   return (
     <>
@@ -80,8 +72,7 @@ export default function BlackFridayPromo({ whatsappUrl }) {
                 <li><strong>Estudio técnico y simulación solar 3D sin costo.</strong></li>
               </ol>
               <div className="mt-6 flex flex-col gap-3">
-                <button type="button" onClick={() => { applyRef.current = true; setOpen(false); }} className="cursor-pointer rounded-xl bg-[#f48020] px-4 py-3 font-bold text-white hover:bg-[#e07015] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Aplicar promoción en el formulario</button>
-                <a href={promotionUrl.href} target="_blank" rel="noopener noreferrer" className="rounded-xl bg-[#25D366] px-4 py-3 text-center font-bold text-white hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Apartar por WhatsApp<span className="sr-only"> (abre en nueva pestaña)</span></a>
+                <a href={promotionUrl.href} target="_blank" rel="noopener noreferrer" className="w-full bg-[#25D366] hover:brightness-95 text-white font-bold py-3.5 px-5 rounded-xl flex items-center justify-center gap-2 shadow-md transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Aplicar por WhatsApp<span className="sr-only"> (abre en nueva pestaña)</span></a>
               </div>
             </div>
           </div>

@@ -1,0 +1,14 @@
+RewriteEngine On
+
+# URL común de los formularios; conservar el PHP y su config.php en api/.
+# Si existe un enviar-correo.php en la raíz, ejecutarlo directamente.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteRule ^enviar-correo\.php$ api/enviar-correo.php [L]
+
+# Ejecutar archivos existentes (incluidos PHP) y conservar directorios reales.
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteCond %{REQUEST_FILENAME} !-d
+# Un PHP ausente debe devolver 404, no la página de React.
+RewriteCond %{REQUEST_URI} !\.php(?:/|$) [NC]
+RewriteRule ^ index.html [L]

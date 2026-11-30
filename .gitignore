@@ -6,6 +6,8 @@
 *.key
 *.p12
 config.php
+**/config.php
+public/api/config.php
 .cursor
 .AGENTS.md
 # Dependencias y archivos temporales
