@@ -26,7 +26,7 @@ export default function FAQSection() {
   const [openIndex, setOpenIndex] = useState(0);
 
   return (
-    <section id="preguntas" aria-labelledby="faq-title" className="bg-white px-6 py-20 font-sans">
+    <section id="preguntas-frecuentes" aria-labelledby="faq-title" className="scroll-mt-28 bg-white px-6 py-20 font-sans">
       <header className="mb-12 flex flex-col items-center text-center">
         <p className="text-xs font-bold uppercase tracking-widest text-accent">RESUELVE TUS DUDAS</p>
         <h2 id="faq-title" className="mt-2 max-w-2xl text-3xl font-bold text-primary sm:text-4xl">Preguntas Frecuentes sobre Paneles Solares en México</h2>

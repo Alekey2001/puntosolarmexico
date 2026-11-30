@@ -70,3 +70,28 @@
     opacity: 0;
   }
 }
+
+/* Four short pulses share a six-second clockwise cycle. */
+@keyframes solarCycleEnergy {
+  0% { stroke-dashoffset: 120; opacity: 0; }
+  2% { opacity: 1; }
+  23% { stroke-dashoffset: 0; opacity: 1; }
+  25%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+
+.solar-cycle-pulse {
+  stroke-dasharray: 20 100;
+  stroke-dashoffset: 120;
+  opacity: 0;
+  filter: drop-shadow(0 0 2px currentColor);
+  animation: solarCycleEnergy 6s linear infinite;
+  animation-delay: var(--cycle-delay, 0s);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solar-cycle-pulse {
+    animation: none;
+    filter: none;
+    opacity: 0;
+  }
+}

@@ -1,3 +1,4 @@
+import ScrollReveal from '../components/ScrollReveal.jsx';
 import Hero from '../components/Hero.jsx';
 import CertificationsBanner from '../components/CertificationsBanner.jsx';
 import LeadFormSection from '../components/LeadFormSection.jsx';
@@ -8,23 +9,21 @@ import ServicesOverview from '../components/ServicesOverview.jsx';
 import FAQSection from '../components/FAQSection.jsx';
 import Layout from '../components/Layout.jsx';
 import Soluciones from '../components/Soluciones.jsx';
-import Proceso from '../components/Proceso.jsx';
-import Contacto from '../components/Contacto.jsx';
+import SolarCycleSteps from '../components/SolarCycleSteps.jsx';
 
 export default function Home() {
   return (
     <Layout>
       <Hero />
-      <CertificationsBanner />
-      <LeadFormSection />
+      <SolarCycleSteps />
+      <ScrollReveal><CertificationsBanner /></ScrollReveal>
+      <ScrollReveal><LeadFormSection /></ScrollReveal>
       <EnergyEfficiency />
-      <ImpactStats />
-      <SpecializedLines />
+      <ScrollReveal><ImpactStats /></ScrollReveal>
+      <ScrollReveal><SpecializedLines /></ScrollReveal>
       <ServicesOverview />
-      <Soluciones />
-      <Proceso />
-      <Contacto />
-      <FAQSection />
+      <ScrollReveal><Soluciones /></ScrollReveal>
+      <ScrollReveal><FAQSection /></ScrollReveal>
     </Layout>
   );
 }

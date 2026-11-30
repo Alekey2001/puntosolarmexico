@@ -73,7 +73,7 @@ test('HEAD responde sin cuerpo y health confirma disponibilidad', async () => {
 
 test('las rutas del frontend reciben el HTML para React Router', async () => {
   const index = await (await fetch(baseURL)).text();
-  for (const route of ['/cotizacion', '/proyectos/residencial?preview=1']) {
+  for (const route of ['/aviso-de-privacidad', '/terminos-de-servicio', '/aviso-de-privacidad/', '/terminos-de-servicio?preview=1', '/crm', '/crm/', '/crm?preview=1', '/cotizacion', '/proyectos/residencial?preview=1']) {
     const response = await fetch(`${baseURL}${route}`);
     assert.equal(response.status, 200);
     assert.match(response.headers.get('content-type'), /text\/html/);

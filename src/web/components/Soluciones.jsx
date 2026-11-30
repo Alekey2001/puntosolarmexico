@@ -25,7 +25,7 @@ export default function Soluciones() {
         <h2 id="soluciones-title" className="mt-3 max-w-2xl text-3xl font-bold sm:text-4xl">Una solución para cada espacio.</h2>
         <div className="mt-10 grid gap-6 lg:grid-cols-3">
           {solutions.map(({ id, title, description, image }) => (
-            <article key={id} id={id} className="group flex scroll-mt-6 flex-col rounded-2xl bg-white p-6 text-primary">
+            <article key={id} id={id} className="group flex scroll-mt-28 flex-col rounded-2xl bg-white p-6 text-primary">
               <div className="aspect-video overflow-hidden rounded-xl bg-slate-100">
                 <img src={image} alt={title} loading="lazy" decoding="async" className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 motion-reduce:group-hover:scale-100 motion-reduce:transition-none" />
               </div>

@@ -103,7 +103,7 @@ export default function LeadFormSection() {
   }
 
   return (
-    <section aria-labelledby="lead-section-title" className="bg-gray-50 py-16 font-sans lg:py-24">
+    <section id="cotizador" tabIndex={-1} aria-labelledby="lead-section-title" className="scroll-mt-28 bg-gray-50 py-16 font-sans lg:py-24">
       <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 lg:grid-cols-2 lg:gap-20">
         <div>
           <p className="inline-flex items-center gap-2 rounded-full bg-accent/10 px-4 py-2 text-xs font-bold tracking-wide text-accent">

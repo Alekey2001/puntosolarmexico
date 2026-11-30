@@ -1,23 +1,23 @@
+import { contactEmail, whatsappUrl as waUrl, whatsappPhone } from '../data/contact.js';
+import { navigateLink } from '../navigation.js';
 import logo from '../../assets/media/logo.webp';
 
-const waUrl = 'https://wa.me/5213332175444?text=Hola%2C%20vengo%20de%20su%20sitio%20web%2C%20quisiera%20cotizar%20%2F%20preguntar%3A%20';
 const linkClass = 'text-sm text-white/70 transition-colors hover:text-accent focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white aria-disabled:cursor-not-allowed';
 const facebookUrl = 'https://www.facebook.com/profile.php?id=61586809564522&rdid=bz4JJM2ktiKC0cdu&share_url=https%3A%2F%2Fwww.facebook.com%2Fshare%2F1CcZK4mUt5%2F#';
 const instagramUrl = 'https://www.instagram.com/puntosolarmexico';
 const linkedinUrl = 'https://www.linkedin.com/in/puntosolar-m%C3%A9xico-679249449/';
 const solutions = [
-  { label: 'Residencial DAC', href: '#residencial' },
-  { label: 'Comercial e Industrial', href: '#comercial' },
-  { label: 'Tarifa GDMTO y GDMTH', href: '#industrial' },
-  { label: 'Interconexión CFE', href: '#energy-efficiency-title' },
-  { label: 'Calentadores CFE' },
+  { label: 'Comercial', href: '/#comercial' },
+  { label: 'Tarifa Solar', href: '/#cotizacion' },
+  { label: 'Ahorro de Energía', href: '/#proceso' },
 ];
 const institutional = [
   { label: 'Nosotros' },
-  { label: 'Proyectos', href: '#soluciones' },
-  { label: 'Impacto Ecológico', href: '#impact-stats-title' },
-  { label: 'Aviso de Privacidad' },
-  { label: 'Términos y Condiciones' },
+  { label: 'Proyectos', href: '/#soluciones' },
+  { label: 'Impacto Ecológico', href: '/#impact-stats-title' },
+  { label: 'Aviso de Privacidad', href: '/aviso-de-privacidad' },
+  { label: 'Términos de Servicio', href: '/terminos-de-servicio' },
+  { label: 'Acceso Interno', href: '/crm', internal: true },
 ];
 const socials = [
   { label: 'Facebook', href: facebookUrl, icon: 'M14 21v-8h3l1-4h-4V7c0-1 1-2 2-2h2V2h-3c-4 0-5 3-5 5v2H7v4h3v8' },
@@ -26,15 +26,15 @@ const socials = [
   { label: 'WhatsApp', href: waUrl, icon: 'M21 11.5a9 9 0 0 1-13.5 7.8L3 21l1.7-4.5A9 9 0 1 1 21 11.5ZM8 7l2 3-1 1c1 2 2 3 4 4l1-1 3 2c-1 3-5 1-7-1s-4-6-2-8Z' },
 ];
 const contacts = [
-  { text: 'Corporativo 4A Av. Insurgentes Sur, CDMX & Cobertura Nacional', icon: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z' },
-  { text: '800 786 8676 (Lada sin costo)', href: 'tel:+528007868676', icon: 'M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2C9 21 3 15 3 5a2 2 0 0 1 2-2Z' },
-  { text: 'contacto@puntosolar.mx', href: 'mailto:contacto@puntosolar.mx', icon: 'M3 5h18v14H3V5Zm0 0 9 7 9-7' },
+  { text: 'Colima, México', icon: 'M20 10c0 6-8 12-8 12S4 16 4 10a8 8 0 1 1 16 0Zm-5 0a3 3 0 1 1-6 0 3 3 0 0 1 6 0Z' },
+  { text: `+${whatsappPhone}`, href: waUrl, icon: 'M5 3h4l2 5-3 2a15 15 0 0 0 6 6l2-3 5 2v4a2 2 0 0 1-2 2C9 21 3 15 3 5a2 2 0 0 1 2-2Z' },
+  { text: contactEmail, href: `mailto:${contactEmail}`, icon: 'M3 5h18v14H3V5Zm0 0 9 7 9-7' },
   { text: 'Atención Activa en Horario CFE', icon: 'm5 12 4 4L19 6', active: true },
 ];
 const bottomLinks = [
-  { label: 'Aviso de Privacidad' },
-  { label: 'Términos de Servicio' },
-  { label: 'Contacto', href: '#contacto' },
+  { label: 'Aviso de Privacidad', href: '/aviso-de-privacidad' },
+  { label: 'Términos de Servicio', href: '/terminos-de-servicio' },
+  { label: 'Contacto', href: '/#contacto' },
 ];
 
 function Icon({ path, className = 'size-5 shrink-0' }) {
@@ -71,7 +71,7 @@ export default function Footer() {
             <h2 className="mb-6 text-sm font-bold tracking-widest text-white">{group.title}</h2>
             <ul className="space-y-3">
               {group.links.map((link) => (
-                <li key={link.label}><a href={link.href} aria-disabled={!link.href} className={linkClass}>{link.label}</a></li>
+                <li key={link.label}><a href={link.href} onClick={link.href?.startsWith('/') ? navigateLink : undefined} aria-disabled={!link.href} className={`${linkClass} inline-flex items-center gap-2`}>{link.internal && <Icon path="M7 10V7a5 5 0 0 1 10 0v3M5 10h14v11H5V10Zm7 4v3" className="size-4" />}{link.label}</a></li>
               ))}
             </ul>
           </nav>
@@ -93,7 +93,7 @@ export default function Footer() {
           <p className="text-center text-xs text-white/50 md:text-left">© 2024 Punto Solar México. Todos los derechos reservados. Soluciones fotovoltaicas de alta eficiencia.</p>
           <nav aria-label="Enlaces legales y contacto" className="flex flex-wrap justify-center gap-6">
             {bottomLinks.map((link) => (
-              <a key={link.label} href={link.href} aria-disabled={!link.href} className="text-xs text-white/50 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white aria-disabled:cursor-not-allowed">{link.label}</a>
+              <a key={link.label} href={link.href} onClick={link.href?.startsWith('/') ? navigateLink : undefined} aria-disabled={!link.href} className="text-xs text-white/50 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white aria-disabled:cursor-not-allowed">{link.label}</a>
             ))}
           </nav>
         </div>

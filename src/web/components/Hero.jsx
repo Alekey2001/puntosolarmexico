@@ -3,6 +3,7 @@ import useScrollReveal, { scrollRevealClass } from '../hooks/useScrollReveal';
 import heroVideo from '../../assets/media/hero-bg.mp4';
 import { tier1Allies } from '../data/tier1Allies';
 import AllyLogo from './AllyLogo';
+import BlackFridayPromo from './BlackFridayPromo';
 
 const tariffs = {
   residencial: { label: 'Residencial', rate: 3.00, icon: '🏠' },
@@ -222,7 +223,7 @@ useEffect(() => {
         ))}
       </div>
       <div className="relative z-10 mx-auto grid w-full max-w-7xl grid-cols-1 items-center gap-12 lg:grid-cols-2 lg:gap-20">
-        <div data-scroll-reveal className={`${scrollRevealClass} delay-100`}>
+        <div data-scroll-reveal className={`order-2 lg:order-1 ${scrollRevealClass} delay-100`}>
           <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-4 py-2 text-sm font-bold">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-5 shrink-0 text-success">
               <path d="M20 4c-8-2-15 1-15 8a7 7 0 0 0 7 7c7 0 9-7 8-15Z" />
@@ -253,7 +254,9 @@ useEffect(() => {
             <p className="mt-2 text-sm text-white/80">Más de 1,200 familias e industrias ya ahorran en su recibo CFE</p>
           </div>
         </div>
-        <aside data-scroll-reveal id="cotizacion" aria-labelledby="calculator-title" className={`relative min-w-0 scroll-mt-6 bg-white rounded-2xl shadow-2xl overflow-hidden text-slate-800 ${scrollRevealClass} delay-200`}>
+        <div data-scroll-reveal className={`order-1 min-w-0 lg:order-2 ${scrollRevealClass} delay-200`}>
+          <BlackFridayPromo whatsappUrl={waUrl} />
+        <aside id="cotizacion" aria-labelledby="calculator-title" className="relative min-w-0 scroll-mt-28 bg-white rounded-2xl shadow-2xl overflow-hidden text-slate-800">
           <div className="bg-[#172d5b] px-5 py-4 text-white flex items-center gap-3">
             <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-7 shrink-0 text-[#f48020]">
               <path d="M5 4h14l3 13H2L5 4Zm-1.5 6.5h17M10 4 9 17m5-13 1 13m-3 0v4m-4 0h8" />
@@ -339,7 +342,8 @@ useEffect(() => {
             </button>
           </div>
         </aside>
-      <div className="border-t border-white/15 pt-5 mt-8 flex flex-col gap-4 lg:col-span-2 xl:flex-row xl:items-center xl:justify-between">
+        </div>
+      <div className="order-3 border-t border-white/15 pt-5 mt-8 flex flex-col gap-4 lg:col-span-2 xl:flex-row xl:items-center xl:justify-between">
   <div className="flex items-center gap-3">
     <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-7 shrink-0 text-[#f48020]">
       <path d="M12 3 4 6v6c0 4.5 3.2 8 8 9 4.8-1 8-4.5 8-9V6l-8-3Z" />
