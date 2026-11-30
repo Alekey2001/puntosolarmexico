@@ -2,17 +2,15 @@ import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { LEAD_ENDPOINT, submitLead } from '../src/web/data/submitLead.js';
 
-test('envía FormData intacto al PHP y admite confirmaciones JSON, texto y HTML', async (t) => {
+test('envía FormData intacto al PHP y acepta HTTP 200 con confirmación JSON', async (t) => {
   const payload = new FormData();
   payload.set('nombre', 'Prueba');
   payload.set('recibo', new Blob(['recibo'], { type: 'application/pdf' }), 'recibo.pdf');
   for (const [body, contentType] of [
     ['{"success":true,"message":"Solicitud recibida"}', 'application/json'],
-    ['Correo enviado correctamente', 'text/plain'],
-    ['<html><body><p>Solicitud enviada</p></body></html>', 'text/html'],
   ]) {
     const mock = t.mock.method(globalThis, 'fetch', async (url, options) => {
-      assert.equal(url, '/enviar-correo.php');
+      assert.equal(url, '/api/enviar-correo.php');
       assert.equal(url, LEAD_ENDPOINT);
       assert.equal(options.method, 'POST');
       assert.equal(options.body, payload);
@@ -28,9 +26,14 @@ test('envía FormData intacto al PHP y admite confirmaciones JSON, texto y HTML'
 });
 
 test('no confirma errores HTTP, rechazos JSON, JSON truncado ni fallback de React', async (t) => {
+  const errors = t.mock.method(console, 'error', () => {});
   for (const [body, status, contentType] of [
     ['{"success":false,"message":"Datos inválidos"}', 200, 'application/json'],
     ['{"success":true}', 500, 'application/json'],
+    ['{"success":true}', 201, 'application/json'],
+    [null, 204, 'application/json'],
+    ['Correo enviado correctamente', 200, 'text/plain'],
+    ['<html><p>Solicitud enviada</p></html>', 200, 'text/html'],
     ['<html>Error de servidor</html>', 500, 'text/html'],
     ['No encontrado', 404, 'text/plain'],
     ['{"success":', 200, 'application/json'],
@@ -39,7 +42,14 @@ test('no confirma errores HTTP, rechazos JSON, JSON truncado ni fallback de Reac
     const mock = t.mock.method(globalThis, 'fetch', async () => new Response(body, {
       status, headers: { 'Content-Type': contentType },
     }));
-    assert.equal((await submitLead(new FormData())).success, false);
+    const before = errors.mock.callCount();
+    const result = await submitLead(new FormData());
+    assert.equal(result.success, false);
+    assert.ok(result.message);
+    if (body !== '{"success":false,"message":"Datos inválidos"}') {
+      assert.equal(errors.mock.callCount(), before + 1);
+      assert.equal(errors.mock.calls.at(-1).arguments[1], status);
+    }
     mock.mock.restore();
   }
 });

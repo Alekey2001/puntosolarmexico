@@ -1,22 +1,21 @@
-// .htaccess resuelve esta URL al PHP existente en public_html/api/.
-export const LEAD_ENDPOINT = '/enviar-correo.php';
+export const LEAD_ENDPOINT = '/api/enviar-correo.php';
 
 export async function submitLead(payload) {
   const response = await fetch(LEAD_ENDPOINT, { method: 'POST', body: payload });
-  const body = await response.text();
+  const failure = { success: false, message: 'No se pudo confirmar el envío. Intenta nuevamente más tarde.' };
+  if (response.status !== 200) {
+    console.error('Error al enviar solicitud: HTTP', response.status);
+    return failure;
+  }
   let result;
   try {
-    result = JSON.parse(body);
+    result = await response.json();
   } catch {
-    // Hostinger también puede confirmar el envío mediante texto o HTML.
-    // Una respuesta JSON incompleta o el shell de React no confirman un envío.
-    if (response.headers.get('content-type')?.includes('application/json')
-      || /<div\b[^>]*\bid\s*=\s*["']root["']/i.test(body)) {
-      return { success: false, message: 'El servidor no confirmó el envío. Intenta nuevamente más tarde.' };
-    }
+    console.error('Respuesta JSON inválida al enviar solicitud: HTTP', response.status);
+    return failure;
   }
 
-  if (!response.ok || (result !== undefined && result?.success !== true)) {
+  if (result?.success !== true) {
     return {
       success: false,
       message: typeof result?.message === 'string' && result.message.trim()
