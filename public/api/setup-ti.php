@@ -40,6 +40,14 @@ try {
     header('X-Content-Type-Options: nosniff');
     header('Referrer-Policy: no-referrer');
     header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
-} catch (Throwable $error) { authError($error); }
+} catch (Throwable $e) {
+    error_log('Punto Solar: fallo de configuración inicial (' . get_class($e) . ').');
+    jsonResponse(500, [
+        'ok' => false,
+        'message' => 'No se pudo completar la solicitud. Intenta nuevamente más tarde.',
+        // Diagnóstico temporal de configuración y conexión PDO.
+        'error' => $e->getMessage(),
+    ]);
+}
 ?>
 <!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Alta inicial · Punto Solar México</title><style>body{font-family:Roboto,sans-serif;background:#f8fafc;color:#172d5b;margin:0;padding:24px}main{max-width:440px;margin:40px auto;padding:28px;background:#fff;border-radius:16px}label{display:block;margin:18px 0}input{display:block;box-sizing:border-box;width:100%;padding:12px;border:1px solid #172d5b;border-radius:8px;font:inherit}button{background:#f48020;color:#172d5b;padding:14px;border:0;border-radius:8px;font:inherit;font-weight:bold;width:100%}a{color:#4a8b2c}</style></head><body><main><h1>Crear primer usuario TI</h1><form method="post" autocomplete="off"><label>Nombre<input name="nombre" required maxlength="120" autocomplete="name"></label><label>Correo<input name="correo" type="email" required maxlength="160" autocomplete="username"></label><label>Contraseña<input name="password" type="password" required minlength="12" maxlength="72" autocomplete="new-password"></label><label>Clave de configuración<input name="setup_key" type="password" required autocomplete="off"></label><button>Crear usuario TI</button></form><p><a href="/crm">Volver al Login</a></p></main></body></html>
