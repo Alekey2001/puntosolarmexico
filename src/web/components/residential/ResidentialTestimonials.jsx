@@ -1,0 +1,11 @@
+import { SectionHeading } from './ResidentialUI.jsx';
+
+const testimonials = [
+  { initials: 'RT', name: 'Familia Ramos Torres', location: 'Zapopan, Jalisco • 12 paneles', quote: 'Mi mamá tiene 78 años y en verano el bochorno en Guadalajara es asfixiante. Antes apagábamos el minisplit a las 2 horas por temor al recibo. Con Punto Solar el clima está encendido siempre que lo necesita. Su salud y comodidad no tienen precio.' },
+  { initials: 'MC', name: 'Ing. Mauricio Calderón', location: 'Querétaro, Qro. • 16 paneles', quote: 'Acababa de nacer nuestro primer bebé y nos daba pánico tener los dos aires funcionando de noche. El primer recibo tras la instalación nos llegó en $84 pesos. Lloramos de alivio; es la mejor inversión que hemos hecho en el patrimonio.' },
+  { initials: 'GA', name: 'Dra. Gabriela Alcocer', location: 'Manzanillo, Colima • 14 paneles', quote: 'En Colima el calor no perdona. Pagábamos $14,000 pesos cada dos meses. Punto Solar hizo todo el papeleo con CFE sin que nosotros tuviéramos que hacer filas. Ahora pagamos el mínimo legal y nuestros hijos entienden qué es la energía limpia.' },
+];
+
+export default function ResidentialTestimonials() {
+  return <section id="testimonios" aria-labelledby="families-title" className="scroll-mt-28 bg-white px-6 py-16 lg:py-24"><div className="mx-auto max-w-7xl"><SectionHeading id="families-title" eyebrow="Voces de confianza" title="Familias que recuperaron la serenidad" /><div className="grid gap-6 lg:grid-cols-3">{testimonials.map((testimonial, index) => <figure key={testimonial.initials} data-residential-reveal style={{ '--reveal-delay': `${index * 120}ms` }} className="flex flex-col rounded-2xl border border-primary/10 bg-slate-50 p-6 shadow-lg sm:p-8"><p aria-label="5 de 5 estrellas" className="text-xl tracking-widest text-accent">★★★★★</p><blockquote className="mb-8 mt-5 flex-1 leading-relaxed text-primary/80">“{testimonial.quote}”</blockquote><figcaption className="flex items-center gap-3 border-t border-primary/10 pt-5"><span aria-hidden="true" className="flex size-12 shrink-0 items-center justify-center rounded-full bg-primary font-bold text-white">{testimonial.initials}</span><div><p className="font-bold">{testimonial.name}</p><p className="mt-1 text-sm text-primary/70">{testimonial.location}</p></div></figcaption></figure>)}</div></div></section>;
+}

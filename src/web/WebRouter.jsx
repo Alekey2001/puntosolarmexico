@@ -4,7 +4,17 @@ import { scrollToLocation } from './navigation.js';
 const CrmPage = lazy(() => import('./pages/CrmPage.jsx'));
 const PrivacyNoticePage = lazy(() => import('./pages/PrivacyNoticePage.jsx'));
 const TermsOfServicePage = lazy(() => import('./pages/TermsOfServicePage.jsx'));
-const pages = { '/crm': CrmPage, '/aviso-de-privacidad': PrivacyNoticePage, '/terminos-de-servicio': TermsOfServicePage };
+const ResidentialPage = lazy(() => import('./pages/ResidentialPage.jsx'));
+const pages = { '/residencial': ResidentialPage, '/crm': CrmPage, '/aviso-de-privacidad': PrivacyNoticePage, '/terminos-de-servicio': TermsOfServicePage };
+
+function RouteContent({ Page, location }) {
+  // El efecto se ejecuta al montar el contenido, incluso tras una carga diferida.
+  useEffect(() => {
+    const frame = requestAnimationFrame(scrollToLocation);
+    return () => cancelAnimationFrame(frame);
+  }, [location]);
+  return <Page />;
+}
 
 export default function WebRouter() {
   const [location, setLocation] = useState(() => ({ path: window.location.pathname }));
@@ -15,9 +25,5 @@ export default function WebRouter() {
     return () => { window.removeEventListener('popstate', update); window.removeEventListener('hashchange', update); };
   }, []);
   const Page = pages[location.path.replace(/\/$/, '')] || Home;
-  useEffect(() => {
-    const frame = requestAnimationFrame(scrollToLocation);
-    return () => cancelAnimationFrame(frame);
-  }, [location]);
-  return <Suspense fallback={<p role="status" className="min-h-screen bg-slate-50 p-8 font-sans text-primary">Cargando…</p>}><Page /></Suspense>;
+  return <Suspense fallback={<p role="status" className="min-h-screen bg-slate-50 p-8 font-sans text-primary">Cargando…</p>}><RouteContent Page={Page} location={location} /></Suspense>;
 }

@@ -12,6 +12,12 @@ app.use((_req, res, next) => {
 });
 
 app.get('/health', (_req, res) => res.json({ status: 'ok' }));
+app.use((req, res, next) => {
+  let pathname;
+  try { pathname = decodeURIComponent(req.path); } catch { return res.sendStatus(400); }
+  if (/^\/api(?:\/|$)/i.test(pathname) || /\.php(?:\/|$)/i.test(pathname)) return res.status(404).json({ ok: false, message: 'El servicio PHP requiere el hosting PHP.' });
+  next();
+});
 app.use(express.static(path.join(__dirname, 'dist')));
 
 // En Express 5, '*' falla al arrancar; esta expresión cubre todas las rutas.

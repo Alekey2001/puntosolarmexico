@@ -19,10 +19,8 @@ try {
         respond(405, false, 'Método no permitido');
     }
 
-    $configPath = __DIR__ . '/config.php';
-    if (file_exists($configPath)) {
-        require_once $configPath;
-    }
+    require_once __DIR__ . '/_config.php';
+    cargarConfiguracion();
     $recipient = defined('CONTACT_EMAIL') ? CONTACT_EMAIL : 'contacto@puntosolarmexico.com';
     if (!is_string($recipient) || !filter_var($recipient, FILTER_VALIDATE_EMAIL)
         || preg_match('/[\r\n]/', $recipient)) {

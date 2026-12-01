@@ -130,7 +130,7 @@ export default function LeadFormSection() {
               </li>
             ))}
           </ul>
-          <div role="region" aria-roledescription="carrusel" aria-label="Testimonios de clientes" className="mt-6 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
+          <div id="testimonios" role="region" aria-roledescription="carrusel" aria-label="Testimonios de clientes" className="mt-6 scroll-mt-28 rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
             <div className="flex flex-wrap items-center justify-between gap-3 text-xs">
               <p className="flex items-center gap-2">
                 <span aria-label="5 estrellas" className="tracking-widest text-yellow-400">★★★★★</span>
@@ -160,7 +160,7 @@ export default function LeadFormSection() {
             </div>
           </div>
         </div>
-        <div className="min-w-0 rounded-2xl border-t-4 border-accent/40 bg-white p-6 shadow-lg sm:p-8">
+        <div id="contacto" className="min-w-0 scroll-mt-28 rounded-2xl border-t-4 border-accent/40 bg-white p-6 shadow-lg sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-bold">
             <span className="rounded-full bg-primary/5 px-3 py-1 text-primary">COTIZADOR EXPRESS</span>
             <span className="inline-flex items-center gap-1 text-success">

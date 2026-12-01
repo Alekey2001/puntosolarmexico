@@ -27,7 +27,7 @@ const steps = [
 export default function EnergyEfficiency() {
   const revealRef = useScrollReveal();
   return (
-    <section ref={revealRef} aria-labelledby="energy-efficiency-title" className="bg-gray-50/50 px-6 py-16 font-sans lg:py-24">
+    <section id="ahorra-cfe" ref={revealRef} aria-labelledby="energy-efficiency-title" className="scroll-mt-28 bg-gray-50/50 px-6 py-16 font-sans lg:py-24">
       <div data-scroll-reveal className={`mx-auto max-w-3xl text-center ${scrollRevealClass}`}>
         <p className="inline-flex items-center gap-2 rounded-full bg-success/10 px-4 py-2 text-xs font-bold tracking-wide text-success">
           <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="size-5 shrink-0">

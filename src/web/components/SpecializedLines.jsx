@@ -51,7 +51,7 @@ function CheckIcon({ className }) {
 
 export default function SpecializedLines() {
   return (
-    <section aria-labelledby="specialized-lines-title" className="bg-gray-50/30 py-20 font-sans">
+    <section id="comercial-industrial" aria-labelledby="specialized-lines-title" className="scroll-mt-28 bg-gray-50/30 py-20 font-sans">
       <div className="mx-auto max-w-7xl px-6">
         <header className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">

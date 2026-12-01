@@ -3,11 +3,11 @@ import Footer from './Footer.jsx';
 import WhatsAppButton from './WhatsAppButton.jsx';
 import SolarScrollOrbit from './SolarScrollOrbit.jsx';
 
-export default function Layout({ children }) {
+export default function Layout({ children, navbar = <Navbar /> }) {
 
   return (
     <>
-      <Navbar />
+      {navbar}
       <main id="contenido" tabIndex={-1} className="font-sans text-primary">
         {children}
       </main>
