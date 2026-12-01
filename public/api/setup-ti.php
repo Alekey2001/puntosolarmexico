@@ -38,7 +38,7 @@ try {
     header('Content-Type: text/html; charset=utf-8');
     header('Cache-Control: no-store');
     header('X-Content-Type-Options: nosniff');
-    header('Referrer-Policy: no-referrer');
+    header('Referrer-Policy: same-origin');
     header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'; frame-ancestors 'none'; base-uri 'none'");
 } catch (Throwable $e) {
     error_log('Punto Solar: fallo de configuración inicial (' . get_class($e) . ').');

@@ -38,8 +38,38 @@ function iniciarSesionSegura(): void
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
     session_name('puntosolar_session');
-    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? '') == 443, 'httponly' => true, 'samesite' => 'Lax']);
+    session_set_cookie_params(['lifetime' => 0, 'path' => '/', 'secure' => (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['SERVER_PORT'] ?? '') == 443 || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https', 'httponly' => true, 'samesite' => 'Lax']);
     if (!session_start()) throw new RuntimeException('Sesión no disponible.');
+}
+
+function validarOrigenPermitido(): bool
+{
+    $origin = trim($_SERVER['HTTP_ORIGIN'] ?? '');
+    $fromReferer = $origin === '';
+    if ($fromReferer) $origin = trim($_SERVER['HTTP_REFERER'] ?? '');
+    if ($origin === '') return ($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') !== 'cross-site';
+
+    if (preg_match('/[\x00-\x20\x7f\\\\]/', $origin)) return false;
+    $parts = parse_url($origin);
+    if ($parts === false || empty($parts['scheme']) || empty($parts['host'])
+        || isset($parts['user']) || isset($parts['pass'])) return false;
+    $scheme = strtolower($parts['scheme']);
+    if (!in_array($scheme, ['http', 'https'], true)) return false;
+    if (!$fromReferer && (trim($parts['path'] ?? '', '/') !== '' || isset($parts['query']) || isset($parts['fragment']))) return false;
+    $host = strtolower($parts['host']);
+    $port = $parts['port'] ?? ($scheme === 'https' ? 443 : 80);
+    $authority = $host . ($port === ($scheme === 'https' ? 443 : 80) ? '' : ':' . $port);
+    if (in_array($scheme . '://' . $authority, ['https://puntosolarmexico.com', 'https://www.puntosolarmexico.com'], true)) return true;
+
+    foreach (['HTTP_X_FORWARDED_HOST', 'HTTP_HOST'] as $key) {
+        $requestHost = strtolower(rtrim(trim($_SERVER[$key] ?? ''), '/'));
+        if ($requestHost === '') continue;
+        if (in_array($requestHost, [$authority, $host . ':' . $port], true)) return true;
+        // Permitir ambos nombres de loopback únicamente en un entorno local.
+        if ($scheme === 'http' && in_array($host, ['localhost', '127.0.0.1'], true)
+            && preg_match('/^(localhost|127\.0\.0\.1)(:\d+)?$/', $requestHost)) return true;
+    }
+    return false;
 }
 
 function requireMethod(string $method): void
@@ -48,15 +78,8 @@ function requireMethod(string $method): void
         header('Allow: ' . $method);
         jsonResponse(405, ['ok' => false, 'message' => 'Método no permitido.']);
     }
-    if ($method === 'POST') {
-        $origin = $_SERVER['HTTP_ORIGIN'] ?? '';
-        $host = $_SERVER['HTTP_HOST'] ?? '';
-        $originHost = parse_url($origin, PHP_URL_HOST);
-        $originPort = parse_url($origin, PHP_URL_PORT);
-        $authority = $originHost . ($originPort ? ':' . $originPort : '');
-        if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? '') === 'cross-site' || ($origin !== '' && !hash_equals(strtolower($host), strtolower($authority)))) {
-            jsonResponse(403, ['ok' => false, 'message' => 'Origen no permitido.']);
-        }
+    if ($method === 'POST' && !validarOrigenPermitido()) {
+        jsonResponse(403, ['ok' => false, 'message' => 'Origen no permitido.']);
     }
 }
 
