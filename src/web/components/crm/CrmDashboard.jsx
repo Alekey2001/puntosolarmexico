@@ -3,6 +3,7 @@ import logo from '../../../assets/media/logo.webp';
 import { navigateLink } from '../../navigation.js';
 import { canEditTechnical } from '../../data/auth.js';
 import { crmRequest, stages, projectTypes, quoteStates, money, dateLabel, prospectCsv, orangeClass, inputClass } from '../../data/crm.js';
+import QrCard from './QrCard.jsx';
 import InviteUserCard from './InviteUserCard.jsx';
 import CrmAnalytics from './CrmAnalytics.jsx';
 import CrmAssistant from './CrmAssistant.jsx';
@@ -78,6 +79,7 @@ export default function CrmDashboard({ usuario, onLogout, onExpire }) {
       <div className="flex flex-wrap items-center gap-3"><button type="button" onClick={exportReport} disabled={!ready || exporting} className={orangeClass}>{exporting ? 'Exportando…' : 'Exportar Reporte'}</button><button type="button" onClick={onLogout} className="rounded px-2 py-2 text-sm underline underline-offset-4">Cerrar Sesión</button><span className="text-sm">{canEditTechnical(usuario) ? 'TI / Editor' : 'Operación CRM'}</span></div>
     </div></header>
     <main className="mx-auto max-w-7xl px-5 py-8 pb-28">
+      <QrCard />
       {canEditTechnical(usuario) && <InviteUserCard />}
       <section aria-label="Filtros del CRM" className="mb-6 rounded-2xl border border-slate-200 bg-white p-5"><div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <label className="text-sm font-bold">Periodo de alta<select value={filters.periodo} onChange={(event) => filter('periodo', event.target.value)} className={inputClass}><option value="all">Todo el historial</option><option value="today">Hoy</option><option value="week">Esta semana</option><option value="month">Últimos 30 días</option></select></label>

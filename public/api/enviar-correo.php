@@ -70,13 +70,14 @@ try {
     }
 
     $originLabel = crmEnum($_POST, 'origen', ['web_contacto', 'web_cotizador', 'web_calculadora'], 'web_contacto');
+    $fromQr = ($_POST['utm_source'] ?? '') === 'qr' && ($_POST['utm_medium'] ?? '') === 'impreso';
     $prospectData = crmProspectData([
         'nombre' => $fields['nombre'], 'correo' => $fields['correo'], 'telefono' => $fields['telefono'],
         'empresa' => $_POST['empresa'] ?? '', 'tipo_proyecto' => $_POST['tipo_proyecto'] ?? 'otro',
         'ciudad_estado' => $_POST['ciudad_estado'] ?? '', 'consumo_kwh' => $_POST['consumo_kwh'] ?? null,
         'recibo_cfe_mxn' => $_POST['recibo_cfe_mxn'] ?? null,
         // El selector público contiene rangos, no un importe exacto del recibo.
-        'notas' => $fields['mensaje'] . ($fields['pago'] !== '' ? "\nRango de pago bimestral declarado: más de $" . $fields['pago'] . ' MXN.' : ''),
+        'notas' => ($fromQr ? 'Campaña QR impreso · Formulario: ' . $originLabel . "\n" : '') . $fields['mensaje'] . ($fields['pago'] !== '' ? "\nRango de pago bimestral declarado: más de $" . $fields['pago'] . ' MXN.' : ''),
     ]);
 
     $attachment = null;
@@ -116,6 +117,7 @@ try {
     $payment = number_format((int) $fields['pago']);
     $html = '<!doctype html><html lang="es"><head><meta charset="UTF-8"></head>'
         . '<body style="font-family:Roboto,Arial,sans-serif;color:#172d5b;background:#f9fafb;padding:24px">'
+        . '<img src="https://puntosolarmexico.com/brand/punto-solar-mexico.webp" alt="Punto Solar México" width="80" height="80" style="display:block;width:80px;height:80px;border:0;margin-bottom:20px">'
         . '<h1 style="color:#172d5b">Nueva solicitud de cotización</h1>'
         . '<table cellpadding="12" style="background:#ffffff;border-top:4px solid #f48020">'
         . '<tr><th align="left">Nombre</th><td>' . $safe['nombre'] . '</td></tr>'
@@ -145,7 +147,7 @@ try {
     }
     $body .= '--' . $boundary . "--\r\n";
 
-    $prospect = crmCreateProspect(getDB(), $prospectData, null, $originLabel);
+    $prospect = crmCreateProspect(getDB(), $prospectData, null, $fromQr ? 'qr_impreso' : $originLabel);
     // La captura queda confirmada aunque el transporte de correo no esté disponible.
     // No pedir un reenvío que duplicaría el prospecto ya registrado.
     $mailAccepted = false;

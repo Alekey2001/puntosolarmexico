@@ -125,6 +125,8 @@ with tempfile.TemporaryDirectory(prefix='psm-crm-test-') as directory:
         request(admin, 'crm-prospectos', 'POST', prospect, status=500)
         assert sql('USE crm_test; SELECT COUNT(*) FROM prospectos;').strip() == '10'
         sql('USE crm_test; DROP TRIGGER test_activity_failure;')
+        request(anon, 'enviar-correo', 'POST', {**public, 'utm_source': 'qr', 'utm_medium': 'impreso'}, form=True)
+        assert sql("USE crm_test; SELECT COUNT(*) FROM prospectos WHERE origen='qr_impreso' AND notas LIKE '%web_calculadora%';").strip() == '1'
         print('OK: autenticación, permisos, validación, folios concurrentes, filtros, notas, etapas, cotizaciones, captura web, resumen y rollback.')
     finally:
         if php_process:

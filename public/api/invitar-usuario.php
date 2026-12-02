@@ -36,6 +36,7 @@ try {
     $link = 'https://puntosolarmexico.com/crm/activar?token=' . $token;
     $html = '<!doctype html><html lang="es"><head><meta charset="UTF-8"></head><body style="font-family:Roboto,sans-serif;background:#f8fafc;color:#172d5b;padding:24px">'
         . '<main style="max-width:520px;margin:auto;background:white;padding:32px;border-top:5px solid #f48020">'
+        . '<img src="https://puntosolarmexico.com/brand/punto-solar-mexico.webp" alt="Punto Solar México" width="80" height="80" style="display:block;width:80px;height:80px;border:0;margin-bottom:20px">'
         . '<h1>Punto Solar México</h1><h2>Activa tu acceso al CRM</h2><p>Hola, ' . $safeName . '.</p>'
         . '<p>Te invitamos a formar parte de nuestro CRM. Crea tu contraseña para activar tu cuenta.</p>'
         . '<p style="margin:32px 0"><a style="background:#f48020;color:#172d5b;padding:14px 20px;border-radius:8px;text-decoration:none;font-weight:bold" href="' . $link . '">Activar mi cuenta</a></p>'

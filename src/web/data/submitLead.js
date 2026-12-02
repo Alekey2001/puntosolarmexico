@@ -1,6 +1,9 @@
+import { applyQrAttribution } from './qrAttribution.js';
+
 export const LEAD_ENDPOINT = '/api/enviar-correo.php';
 
 export async function submitLead(payload) {
+  applyQrAttribution(payload);
   const response = await fetch(LEAD_ENDPOINT, { method: 'POST', body: payload });
   const failure = { success: false, message: 'No se pudo confirmar el envío. Intenta nuevamente más tarde.' };
   if (response.status !== 200) {
