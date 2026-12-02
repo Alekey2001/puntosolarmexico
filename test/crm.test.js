@@ -1,48 +1,34 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { filterLeads, leadsCsv, seedLeads, hasSession, SESSION_KEY, DEMO_EMAIL } from '../src/web/data/crmDemo.js';
+import { crmRequest, prospectCsv, stages, quoteStates } from '../src/web/data/crm.js';
 
-test('periodo y tipo filtran los prospectos sin incluir fechas futuras', () => {
-  const now = new Date(2026, 10, 28, 12);
-  const leads = seedLeads(now);
-  assert.equal(filterLeads(leads, 'today', 'all', now).length, 2);
-  assert.equal(filterLeads(leads, 'week', 'all', now).length, 4);
-  assert.equal(filterLeads(leads, 'month', 'all', now).length, 5);
-  assert.equal(filterLeads(leads, 'month', 'Comercial PDBT', now).length, 2);
-  assert.equal(filterLeads(leads, 'today', 'Industrial GDMTO', now).length, 0);
-  const future = { ...leads[0], createdAt: new Date(now.getTime() + 86400000).toISOString() };
-  assert.equal(filterLeads([future], 'month', 'all', now).length, 0);
+test('CRM consulta filtros codificados, no usa caché y conserva sesión', async (t) => {
+  t.mock.method(globalThis, 'fetch', async (url, options) => {
+    assert.equal(url, '/api/crm-prospectos.php?etapa=nuevo&q=Solar+%26+M%C3%A9xico&pagina=2');
+    assert.equal(options.credentials, 'same-origin'); assert.equal(options.cache, 'no-store');
+    return Response.json({ ok: true, prospectos: [], total: 0 });
+  });
+  assert.deepEqual((await crmRequest('prospectos', { params: { etapa: 'nuevo', q: 'Solar & México', pagina: 2 } })).prospectos, []);
 });
 
-test('CSV exporta solo la selección y escapa comillas y fórmulas', () => {
-  const now = new Date(2026, 10, 28, 12);
-  const leads = seedLeads(now);
-  const csv = leadsCsv(filterLeads(leads, 'today', 'all', now));
-  assert.ok(csv.startsWith('\uFEFF'));
-  assert.ok(csv.includes('Arq. Rodrigo Silva'));
-  assert.ok(!csv.includes('Ferretería El Sol'));
-  const escaped = leadsCsv([{ ...leads[0], name: '=1+1', location: 'Colima, "Centro"' }]);
-  assert.ok(escaped.includes('"\'=1+1"'));
-  assert.ok(escaped.includes('"Colima, ""Centro"""'));
-  assert.equal(leadsCsv([]).split('\r\n').length, 1);
+test('CRM envía cambios por PATCH y propaga errores para mantener abierto el formulario', async (t) => {
+  const data = { id: 12, etapa: 'descartado', motivo_descarte: 'Presupuesto' };
+  const mock = t.mock.method(globalThis, 'fetch', async (_url, options) => {
+    assert.equal(options.method, 'PATCH'); assert.deepEqual(JSON.parse(options.body), data);
+    return Response.json({ ok: true });
+  });
+  await crmRequest('prospectos', { method: 'PATCH', data });
+  mock.mock.mockImplementation(async () => Response.json({ ok: false, message: 'Requiere motivo' }, { status: 422 }));
+  await assert.rejects(crmRequest('prospectos'), { status: 422, message: 'Requiere motivo' });
+  mock.mock.mockImplementation(async () => Response.json({ ok: false }, { status: 401 }));
+  await assert.rejects(crmRequest('resumen'), { status: 401, message: 'Tu sesión venció. Inicia sesión nuevamente.' });
+  mock.mock.mockImplementation(async () => new Response('<html>Fallback</html>'));
+  await assert.rejects(crmRequest('resumen'), /servicio del CRM no está disponible/);
 });
 
-test('sesión demo requiere correo y vigencia y tolera almacenamiento no disponible', () => {
-  const originalLocal = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
-  const originalSession = Object.getOwnPropertyDescriptor(globalThis, 'sessionStorage');
-  let value = null;
-  Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: { getItem: (key) => key === SESSION_KEY ? value : null } });
-  Object.defineProperty(globalThis, 'sessionStorage', { configurable: true, value: { getItem: () => null } });
-  try {
-    assert.equal(hasSession(), false);
-    value = JSON.stringify({ email: DEMO_EMAIL, expires: Date.now() + 60000 });
-    assert.equal(hasSession(), true);
-    value = JSON.stringify({ email: DEMO_EMAIL, expires: Date.now() - 1 });
-    assert.equal(hasSession(), false);
-    value = 'invalid JSON';
-    assert.equal(hasSession(), false);
-  } finally {
-    if (originalLocal) Object.defineProperty(globalThis, 'localStorage', originalLocal); else delete globalThis.localStorage;
-    if (originalSession) Object.defineProperty(globalThis, 'sessionStorage', originalSession); else delete globalThis.sessionStorage;
-  }
+test('CSV utiliza los campos reales y neutraliza fórmulas, comillas y saltos de línea', () => {
+  const csv = prospectCsv([{ folio: 'PSM-2026-0001', nombre: '=1+1', empresa: 'Solar, "Centro"', correo: 'test@example.test', etapa: 'nuevo' }]);
+  assert.ok(csv.startsWith('\uFEFF')); assert.ok(csv.includes('"\'=1+1"')); assert.ok(csv.includes('"Solar, ""Centro"""'));
+  assert.ok(csv.includes('PSM-2026-0001')); assert.equal(prospectCsv([]).split('\r\n').length, 1);
+  assert.equal(Object.keys(stages).length, 6); assert.equal(Object.keys(quoteStates).length, 5);
 });

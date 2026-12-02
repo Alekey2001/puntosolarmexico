@@ -81,6 +81,7 @@ export default function LeadFormSection() {
 
     const form = event.currentTarget;
     const payload = new FormData(form);
+    payload.set('origen', 'web_cotizador');
     payload.set('mensaje', 'Solicitud de estudio solar y propuesta técnica desde el cotizador.');
     setIsSubmitting(true);
     setStatusMessage(null);
@@ -180,7 +181,7 @@ export default function LeadFormSection() {
             </div>
             <div>
               <label htmlFor="quote-email" className="text-sm font-bold text-primary">Correo Electrónico</label>
-              <input id="quote-email" name="correo" type="email" autoComplete="email" value={formData.correo} onChange={handleChange} disabled={isSubmitting} maxLength={254} required className={inputClass} />
+              <input id="quote-email" name="correo" type="email" autoComplete="email" value={formData.correo} onChange={handleChange} disabled={isSubmitting} maxLength={160} required className={inputClass} />
             </div>
             <div>
               <label htmlFor="quote-phone" className="text-sm font-bold text-primary">Teléfono / WhatsApp</label>
@@ -203,6 +204,7 @@ export default function LeadFormSection() {
               <p id="quote-receipt-name" aria-live="polite" className="mt-2 break-all text-xs text-primary">{receiptName}</p>
               <p id="quote-receipt-error" role="alert" className="mt-1 text-xs text-red-700">{fileError}</p>
             </div>
+            <label className="block text-sm font-bold">Tipo de proyecto<select name="tipo_proyecto" defaultValue="otro" disabled={isSubmitting} className={inputClass}><option value="otro">Por definir</option><option value="residencial">Residencial</option><option value="comercial">Comercial</option><option value="industrial">Industrial</option></select></label>
             <button type="submit" disabled={isSubmitting} className="w-full rounded-lg bg-accent px-6 py-4 font-bold text-white transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60">{isSubmitting ? 'Enviando...' : 'Solicitar Mi Cotización y Estudio Gratis'}</button>
             <p className="flex items-start justify-center gap-2 text-center text-xs leading-relaxed text-gray-400">
               <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="mt-0.5 size-3 shrink-0">

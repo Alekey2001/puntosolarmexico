@@ -81,6 +81,9 @@ const handleSliderChange = (event) => {
 
     const form = event.currentTarget;
     const payload = new FormData(form);
+    payload.set('origen', 'web_calculadora');
+    payload.set('tipo_proyecto', tariffType);
+    payload.set('consumo_kwh', String(monthlyKwh));
     payload.set('mensaje', `Solicitud de agendar con especialista personalizado desde Calculadora Hero - Tarifa: ${currentTariff.label} ($${currentRate.toFixed(2)}/kWh) | Consumo Mensual: ${monthlyKwh} kWh | Ahorro Mensual: $${monthlySavings} MXN | Ahorro Bimestral: $${bimonthlySavings} MXN | Ahorro Anual: $${annualSavings} MXN`);
     submittingRef.current = true;
     setIsSubmitting(true);
@@ -92,7 +95,7 @@ const handleSliderChange = (event) => {
         setStatusMessage({ success: false, message: result.message || 'No se pudo enviar la solicitud. Intenta nuevamente.' });
         return;
       }
-      setStatusMessage({ success: true, message: '¡Tu cálculo fue enviado! Un asesor técnico te contactará a la brevedad.' });
+      setStatusMessage({ success: true, message: result.message });
       form.reset();
     } catch {
       setStatusMessage({ success: false, message: 'No se pudo confirmar el envío. Revisa tu conexión e intenta nuevamente.' });

@@ -19,7 +19,7 @@ try {
         respond(405, false, 'Método no permitido');
     }
 
-    require_once __DIR__ . '/_config.php';
+    require_once __DIR__ . '/_crm.php';
     cargarConfiguracion();
     $recipient = defined('CONTACT_EMAIL') ? CONTACT_EMAIL : 'contacto@puntosolarmexico.com';
     if (!is_string($recipient) || !filter_var($recipient, FILTER_VALIDATE_EMAIL)
@@ -68,6 +68,16 @@ try {
     if ($fields['pago'] !== '' && !in_array($fields['pago'], ['8000', '10000', '15000', '40000'], true)) {
         respond(422, false, 'Selecciona un rango de pago válido.');
     }
+
+    $originLabel = crmEnum($_POST, 'origen', ['web_contacto', 'web_cotizador', 'web_calculadora'], 'web_contacto');
+    $prospectData = crmProspectData([
+        'nombre' => $fields['nombre'], 'correo' => $fields['correo'], 'telefono' => $fields['telefono'],
+        'empresa' => $_POST['empresa'] ?? '', 'tipo_proyecto' => $_POST['tipo_proyecto'] ?? 'otro',
+        'ciudad_estado' => $_POST['ciudad_estado'] ?? '', 'consumo_kwh' => $_POST['consumo_kwh'] ?? null,
+        'recibo_cfe_mxn' => $_POST['recibo_cfe_mxn'] ?? null,
+        // El selector público contiene rangos, no un importe exacto del recibo.
+        'notas' => $fields['mensaje'] . ($fields['pago'] !== '' ? "\nRango de pago bimestral declarado: más de $" . $fields['pago'] . ' MXN.' : ''),
+    ]);
 
     $attachment = null;
     if (isset($_FILES['recibo'])) {
@@ -135,11 +145,16 @@ try {
     }
     $body .= '--' . $boundary . "--\r\n";
 
-    if (!mail($recipient, 'Nueva solicitud de cotizacion - Punto Solar Mexico', $body, $headers)) {
-        throw new RuntimeException('El servidor no aceptó el correo.');
-    }
-    respond(200, true, 'Tu solicitud fue enviada. Pronto nos pondremos en contacto contigo.');
+    $prospect = crmCreateProspect(getDB(), $prospectData, null, $originLabel);
+    // La captura queda confirmada aunque el transporte de correo no esté disponible.
+    // No pedir un reenvío que duplicaría el prospecto ya registrado.
+    $mailAccepted = false;
+    try { $mailAccepted = mail($recipient, 'Nueva solicitud de cotizacion - Punto Solar Mexico', $body, $headers); }
+    catch (Throwable $mailError) { error_log('Punto Solar: transporte de correo no disponible.'); }
+    if (!$mailAccepted) error_log('Punto Solar: notificación pendiente para prospecto ' . $prospect['folio']);
+    respond(200, true, 'Tu solicitud ' . $prospect['folio'] . ' quedó registrada. Pronto nos pondremos en contacto contigo.');
 } catch (Throwable $error) {
+    if ($error instanceof CrmException) respond($error->getCode(), false, $error->getMessage());
     error_log('Punto Solar: fallo al procesar el correo (' . get_class($error) . ').');
     respond(500, false, 'No se pudo enviar la solicitud. Intenta nuevamente más tarde.');
 }

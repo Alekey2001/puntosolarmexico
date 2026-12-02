@@ -78,7 +78,7 @@ function requireMethod(string $method): void
         header('Allow: ' . $method);
         jsonResponse(405, ['ok' => false, 'message' => 'Método no permitido.']);
     }
-    if ($method === 'POST' && !validarOrigenPermitido()) {
+    if (in_array($method, ['POST', 'PATCH', 'PUT', 'DELETE'], true) && !validarOrigenPermitido()) {
         jsonResponse(403, ['ok' => false, 'message' => 'Origen no permitido.']);
     }
 }
