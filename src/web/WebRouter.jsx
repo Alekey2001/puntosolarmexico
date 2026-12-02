@@ -1,11 +1,12 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
 import Home from './pages/Home.jsx';
 import { scrollToLocation } from './navigation.js';
+const ActivateAccountPage = lazy(() => import('./pages/ActivateAccountPage.jsx'));
 const CrmPage = lazy(() => import('./pages/CrmPage.jsx'));
 const PrivacyNoticePage = lazy(() => import('./pages/PrivacyNoticePage.jsx'));
 const TermsOfServicePage = lazy(() => import('./pages/TermsOfServicePage.jsx'));
 const ResidentialPage = lazy(() => import('./pages/ResidentialPage.jsx'));
-const pages = { '/residencial': ResidentialPage, '/crm': CrmPage, '/aviso-de-privacidad': PrivacyNoticePage, '/terminos-de-servicio': TermsOfServicePage };
+const pages = { '/crm/activar': ActivateAccountPage, '/residencial': ResidentialPage, '/crm': CrmPage, '/aviso-de-privacidad': PrivacyNoticePage, '/terminos-de-servicio': TermsOfServicePage };
 
 function RouteContent({ Page, location }) {
   // El efecto se ejecuta al montar el contenido, incluso tras una carga diferida.

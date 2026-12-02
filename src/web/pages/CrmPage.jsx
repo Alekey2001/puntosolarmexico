@@ -3,6 +3,7 @@ import logo from '../../assets/media/logo.webp';
 import { navigateLink } from '../navigation.js';
 import { LEADS_KEY, clientTypes, leadStates, seedLeads, filterLeads, leadsCsv, readStored } from '../data/crmDemo.js';
 import { authRequest, canEditTechnical } from '../data/auth.js';
+import InviteUserCard from '../components/crm/InviteUserCard.jsx';
 import CrmAnalytics from '../components/crm/CrmAnalytics.jsx';
 import CrmModal from '../components/crm/CrmModal.jsx';
 
@@ -216,6 +217,7 @@ function Dashboard({ onLogout, usuario }) {
       <div className="flex flex-wrap items-center gap-3"><label className="text-xs text-slate-500">Periodo de prospectos<select aria-label="Periodo de prospectos" value={period} onChange={(event) => setPeriod(event.target.value)} className="ml-2 rounded-lg border border-slate-200 bg-white p-2 text-sm text-primary"><option value="today">Hoy</option><option value="week">Esta semana</option><option value="month">Últimos 30 días</option></select></label><button type="button" onClick={exportReport} className={orangeClass}>+ Exportar Reporte</button><button type="button" onClick={onLogout} className="rounded px-2 py-2 text-sm underline underline-offset-4">Cerrar Sesión</button><span className="text-xs text-primary">{canEditTechnical(usuario) ? 'TI / Editor' : 'Operación CRM'}</span></div>
     </div></header>
     <main className="mx-auto max-w-7xl px-5 py-8 pb-28">
+      {canEditTechnical(usuario) && <InviteUserCard />}
       <CrmAnalytics />
       <section className="overflow-hidden rounded-2xl border border-slate-200 bg-white">
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 p-5"><div><h2 className="font-bold">Actividad de Correos de la IA y Prospectos Recientes</h2><span className="mt-2 inline-block rounded-full bg-success/10 px-3 py-1 text-xs font-bold text-success">● Agente IA Activo · Simulación</span></div><div className="flex flex-wrap gap-3"><label className="sr-only" htmlFor="crm-type-filter">Filtrar por tipo de cliente</label><select id="crm-type-filter" value={type} onChange={(event) => setType(event.target.value)} className="rounded-lg border border-slate-200 p-2 text-sm"><option value="all">Todos los clientes</option>{clientTypes.map((item) => <option key={item}>{item}</option>)}</select><button type="button" onClick={() => setNewLead(true)} className={orangeClass}>+ Nuevo Prospecto</button></div></div>
